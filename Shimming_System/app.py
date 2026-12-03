@@ -32,7 +32,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-APP_VERSION = "0.4.0"
+APP_VERSION = "0.4.1"
 NAVY = "#0B1424"
 PANEL = "#111F33"
 PANEL_SOFT = "#15263D"
@@ -483,14 +483,14 @@ with overview_tab:
             zaxis=dict(backgroundcolor="rgba(0,0,0,0)", gridcolor=GRID, color=MUTED),
         ))
         style_plotly(fig, 465)
-        st.plotly_chart(fig, use_container_width=True, config={"displaylogo": False})
+        st.plotly_chart(fig, use_container_width=True, config={"displaylogo": False}, key="overview_field_3d")
     with col_right:
         hist = px.histogram(vis, x="B0_deviation_ppm", nbins=42, color_discrete_sequence=[BLUE])
         hist.update_layout(title="Distribution of B0 deviation", xaxis_title="Deviation from mean (ppm)", yaxis_title="Point count", bargap=0.08)
         style_plotly(hist, 225)
-        st.plotly_chart(hist, use_container_width=True, config={"displaylogo": False})
+        st.plotly_chart(hist, use_container_width=True, config={"displaylogo": False}, key="overview_deviation_histogram")
         zfig = make_z_profile(field_map.frame)
-        st.plotly_chart(zfig, use_container_width=True, config={"displaylogo": False})
+        st.plotly_chart(zfig, use_container_width=True, config={"displaylogo": False}, key="overview_z_profile")
 
     section("A2", "Run context", "Input provenance")
     r1, r2, r3 = st.columns(3)
@@ -504,15 +504,15 @@ with field_tab:
     with left:
         slice_fig = make_xy_slice_figure(vis)
         if slice_fig is not None:
-            st.plotly_chart(slice_fig, use_container_width=True, config={"displaylogo": False})
+            st.plotly_chart(slice_fig, use_container_width=True, config={"displaylogo": False}, key="field_xy_slice")
         else:
             st.info("A transverse heatmap requires a structured grid with at least two X and Y positions at a shared Z plane.")
     with right:
         hist2 = px.histogram(vis, x="B0_deviation_ppm", nbins=50, color_discrete_sequence=[BLUE])
         hist2.update_layout(title="Pointwise deviation histogram", xaxis_title="B0 deviation (ppm)", yaxis_title="Number of points")
         style_plotly(hist2, 380)
-        st.plotly_chart(hist2, use_container_width=True, config={"displaylogo": False})
-    st.plotly_chart(make_z_profile(field_map.frame, result.predicted_field_T if result is not None else None), use_container_width=True, config={"displaylogo": False})
+        st.plotly_chart(hist2, use_container_width=True, config={"displaylogo": False}, key="field_deviation_histogram")
+    st.plotly_chart(make_z_profile(field_map.frame, result.predicted_field_T if result is not None else None), use_container_width=True, config={"displaylogo": False}, key="field_z_profile")
     section("B2", "Field statistics", "Magnitude distribution")
     stats = pd.DataFrame([
         {"Statistic": "Minimum B0", "Value": base_metrics["min_B0_mT"], "Unit": "mT"},
@@ -537,7 +537,7 @@ with geometry_tab:
         fig_geo.update_traces(marker=dict(size=4, opacity=.9))
         fig_geo.update_layout(title="Cuboid magnet centre positions", scene=dict(aspectmode="data", bgcolor="rgba(0,0,0,0)"))
         style_plotly(fig_geo, 560)
-        st.plotly_chart(fig_geo, use_container_width=True, config={"displaylogo": False})
+        st.plotly_chart(fig_geo, use_container_width=True, config={"displaylogo": False}, key="geometry_magnet_positions")
         gc1, gc2, gc3 = st.columns(3)
         gc1.metric("Magnet count", f"{len(geo):,}")
         gc2.metric("Mean polarisation", f"{geo['polarisation_T'].mean():.4f} T")
@@ -598,7 +598,7 @@ with shim_tab:
 
         before_after = build_comparison_table(result.before_field_T, result.predicted_field_T)
         st.dataframe(before_after, use_container_width=True, hide_index=True)
-        st.plotly_chart(make_z_profile(field_map.frame, result.predicted_field_T), use_container_width=True, config={"displaylogo": False})
+        st.plotly_chart(make_z_profile(field_map.frame, result.predicted_field_T), use_container_width=True, config={"displaylogo": False}, key="shim_predicted_z_profile")
         section("D3", "Active shim recommendations", "Candidate positions and strengths")
         display_cols = [c for c in ["shim_id", "x_m", "y_m", "z_m", "orientation", "polarization_mT", "polarity"] if c in active.columns]
         st.dataframe(active[display_cols], use_container_width=True, hide_index=True)
