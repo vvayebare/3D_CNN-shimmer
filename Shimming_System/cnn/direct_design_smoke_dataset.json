@@ -1,0 +1,51 @@
+{
+  "samples": 20,
+  "grid_shape": [
+    5,
+    5,
+    37
+  ],
+  "maximum_slots_per_tray": 96,
+  "angular_count_options": [
+    8,
+    10,
+    12,
+    16
+  ],
+  "axial_count_options": [
+    3,
+    4,
+    5,
+    6
+  ],
+  "input_channels": [
+    "Bx/mean_B",
+    "By/mean_B",
+    "Bz/mean_B",
+    "Bmag_deviation/mean_B",
+    "x",
+    "y",
+    "z"
+  ],
+  "output": "tray inner radius / wall thickness / axial half-length / angular pocket count / axial row count; per-slot occupancy, XYZ position, cuboid dimensions, quaternion orientation, signed polarisation",
+  "teacher": "best candidate among five provisional tray templates, evaluated by bounded least-squares physics optimiser",
+  "solver": [
+    "Dipole fallback approximation (not suitable for final validation)"
+  ],
+  "group_families": {
+    "0": "nominal",
+    "1": "wider assembly errors",
+    "2": "field-axis / strength disturbances"
+  },
+  "mean_before_rms_ppm": 10014.689453125,
+  "mean_before_peak_to_peak_ppm": 41470.9765625,
+  "mean_teacher_rms_ppm": 553.9589233398438,
+  "mean_teacher_peak_to_peak_ppm": 3302.37646484375,
+  "teacher_cases_improving_both_metrics": 20,
+  "limitations": [
+    "Provisional tray templates and tolerance ranges, not verified scanner CAD limits.",
+    "Teacher labels are numerical optimiser outputs, not experimentally proven optimal designs.",
+    "If Magpylib is unavailable, the dipole fallback is used and is not valid for final design approval."
+  ],
+  "elapsed_seconds": 7.33
+}

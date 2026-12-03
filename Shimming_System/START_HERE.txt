@@ -1,0 +1,46 @@
+MAGNETIC SHIMMING WORKBENCH — START HERE (v0.3.0)
+
+A. Run the physics dashboard
+
+1. Install Python 3.10 or newer on Windows; enable Add Python to PATH.
+2. Extract the entire project folder.
+3. Double-click setup_windows.bat.
+4. Double-click run_dashboard.bat.
+5. The dashboard opens at http://localhost:8501.
+6. Generate the illustrative demo field map or upload a measured CSV.
+7. Inspect metrics and run the physics-based shim optimiser.
+
+B. Prepare the direct-design 3D-CNN
+
+The direct-design CNN is the intended research target. It predicts tray dimensions,
+tray pocket counts, magnet occupancy, individual magnet positions, cuboid dimensions,
+orientation and signed polarisation. Its architecture and scripts are implemented,
+but a full model has not yet been trained or physically validated.
+
+1. Complete setup_windows.bat.
+2. Install PyTorch:
+   .venv\Scripts\python.exe -m pip install -r requirements-cnn.txt
+3. Generate direct-design teacher data:
+   .venv\Scripts\python.exe scripts\generate_direct_design_dataset.py --samples 120
+4. Train the direct-design model:
+   .venv\Scripts\python.exe scripts\train_direct_design_cnn.py --epochs 100
+5. Decode and evaluate predictions:
+   .venv\Scripts\python.exe scripts\evaluate_direct_design_cnn.py
+6. Read SUPERVISOR_MEETING_BRIEF.md before presenting results.
+
+IMPORTANT RESEARCH LIMITATIONS
+
+- The default 192-magnet scanner, candidate tray designs and tolerance distributions
+  are illustrative. Replace them with the laboratory's actual CAD, measurements,
+  magnet inventory, tray envelope and supplier tolerances.
+- The current development environment did not have Magpylib installed. The dipole
+  fallback is approximate and must not be used for physical design validation.
+- The older checkpoint in cnn\artifacts predicts fixed-slot coefficients. It is
+  not the direct tray-and-magnet design network requested by the supervisor.
+- Synthetic teacher labels are optimisation results, not measured ground truth.
+- Both RMS and peak-to-peak homogeneity must improve on held-out simulations and
+  later on physical scanner measurements using a consistent ROI and protocol.
+- Never install predicted magnets without mechanical, magnetic and safety review.
+
+The dashboard currently runs the physics-based optimiser. Direct-CNN training and
+evaluation are executed from the included Python scripts.

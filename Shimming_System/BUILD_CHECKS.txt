@@ -1,0 +1,17 @@
+MAGNETIC SHIMMING WORKBENCH v0.3.0 — BUILD CHECKS
+
+Verified in the build environment:
+- pytest -q: 12 passed
+- python -m compileall -q app.py shimmer scripts tests: passed
+- 20-case direct-design dataset generation: completed; solver was the explicitly labelled dipole fallback because Magpylib was not installed in the build environment
+- 2-epoch direct-CNN training smoke test: completed, to verify script execution only; not a meaningful trained model
+- direct-design evaluation smoke test: completed and rejected invalid early-epoch predicted designs
+- OpenSCAD visualisation export smoke test: completed
+
+Not verified / not claimed:
+- Magpylib finite-cuboid calculations in this environment
+- accurate simulation of the laboratory scanner
+- a meaningful or viable direct-design CNN model
+- physical scanner performance
+
+The direct-design model must be trained with a representative dataset generated from the laboratory scanner CAD, magnet catalogue, measured field maps and agreed mechanical constraints. Final evidence must show improvements in both RMS and peak-to-peak homogeneity on held-out simulation cases and repeatable physical measurements.

@@ -1,0 +1,8 @@
+# Tested API family: Magpylib 5.x (SI units). Avoid Magpylib 6 until this project is migrated.
+numpy>=1.26,<3
+scipy>=1.13,<2
+pandas>=2.1,<4
+plotly>=5.20,<7
+streamlit>=1.39,<2
+magpylib>=5.2,<6
+pytest>=8,<10

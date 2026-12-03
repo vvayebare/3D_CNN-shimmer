@@ -1,0 +1,22 @@
+{
+  "samples": 240,
+  "grid_shape": [
+    5,
+    5,
+    37
+  ],
+  "input_channels": [
+    "Bx/mean_Bmag",
+    "By/mean_Bmag",
+    "Bz/mean_Bmag",
+    "Bmag_deviation/mean_Bmag"
+  ],
+  "output": "60 shim-slot coefficients, normalised to [-1, 1]",
+  "solver": "Dipole fallback approximation (not suitable for final validation)",
+  "teacher": "current bounded least-squares shimming optimiser",
+  "target_is_ground_truth": false,
+  "note": "Synthetic teacher labels only. Not validated against physical scanner measurements.",
+  "mean_before_rms_ppm": 10099.6220703125,
+  "mean_teacher_rms_ppm": 909.466796875,
+  "elapsed_seconds": 27.13
+}

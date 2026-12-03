@@ -1,0 +1,10 @@
+{
+  "best_epoch": 49,
+  "best_validation_loss": 0.018473651260137558,
+  "device": "cpu",
+  "training_samples": 192,
+  "validation_samples": 48,
+  "solver_name": "Dipole fallback approximation (not suitable for final validation)",
+  "checkpoint": "/mnt/data/Shimming_System/cnn/artifacts/shim_cnn3d_best.pt",
+  "warning": "Synthetic teacher-label proof of concept only; not validated on measured scanner data."
+}

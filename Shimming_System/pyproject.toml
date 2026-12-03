@@ -1,0 +1,9 @@
+[project]
+name = "magnetic-shimming-workbench"
+version = "0.3.0"
+description = "Physics-based magnetic field simulation and direct shim-tray design CNN research prototype"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

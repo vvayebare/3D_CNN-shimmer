@@ -1,0 +1,25 @@
+DEMO BENCHMARK — DIPOLE FALLBACK (APPROXIMATE ONLY)
+
+This is a software smoke-test result, not a measurement or scanner prediction.
+Forward solver: Dipole fallback approximation (not suitable for final validation).
+Default simulated fixture: 192 Halbach cuboids, 925 observation points.
+
+Before optimisation:
+  Mean B0: 71.90083 mT
+  Proton Larmor: 3.061356 MHz
+  Peak-to-peak: 41847.7 ppm
+  RMS: 10263.0 ppm
+
+Predicted after radial shim candidates (mean B0 preserved):
+  Mean B0: 71.90879 mT
+  Proton Larmor: 3.061695 MHz
+  Peak-to-peak: 5395.7 ppm
+  RMS: 948.8 ppm
+  Change in mean B0: 0.00796 mT
+  RMS reduction: 90.8%
+
+Candidate slots: 60
+Active candidate recommendations: 60
+Max recommended polarization: 1200.0 mT
+
+Do not interpret these outputs as evidence that the model is valid for the physical scanner. They are only a smoke test of the software pipeline, using an approximate dipole solver. Re-run after installing Magpylib 5.x; then replace the demo geometry with actual scanner data.
