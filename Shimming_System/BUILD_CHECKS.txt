@@ -1,14 +1,14 @@
-MAGNETIC SHIMMING WORKBENCH v0.3.0 — BUILD CHECKS
+MAGNETIC SHIMMING WORKBENCH v0.4.0 — BUILD CHECKS
 
 Verified in the build environment:
 - pytest -q: 12 passed
-- python -m compileall -q app.py shimmer scripts tests: passed
-- 20-case direct-design dataset generation: completed; solver was the explicitly labelled dipole fallback because Magpylib was not installed in the build environment
-- 2-epoch direct-CNN training smoke test: completed, to verify script execution only; not a meaningful trained model
-- direct-design evaluation smoke test: completed and rejected invalid early-epoch predicted designs
-- OpenSCAD visualisation export smoke test: completed
+- python -m py_compile app.py shimmer/*.py scripts/*.py: passed
+- Plotly helper smoke tests: transverse field heatmap and longitudinal profile generated successfully
+- ZIP archive integrity: passed
+- The redesigned dashboard source compiles successfully
 
 Not verified / not claimed:
+- Full browser rendering of the Streamlit application. Streamlit was not installed in the build environment.
 - Magpylib finite-cuboid calculations in this environment
 - accurate simulation of the laboratory scanner
 - a meaningful or viable direct-design CNN model

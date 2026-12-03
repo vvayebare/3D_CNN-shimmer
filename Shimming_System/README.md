@@ -1,8 +1,8 @@
 # Magnetic Shimming Workbench
 
-**Version 0.3.0 — physics baseline + direct-design 3D-CNN research pipeline**
+**Version 0.4.0 — redesigned engineering workbench UI + physics baseline + direct-design 3D-CNN research pipeline**
 
-A local Streamlit application and Python research pipeline for magnetic-field simulation, field-map inspection, permanent-magnet shim-tray design and neural-network experiments.
+A local Streamlit application and Python research pipeline for magnetic-field simulation, field-map inspection, permanent-magnet shim-tray design and neural-network experiments. The 0.4.0 release introduces a dark engineering-workstation interface with dedicated workspaces for overview, field exploration, scanner geometry, shim optimisation, data exports and CNN research.
 
 ## What the system does
 
@@ -41,6 +41,12 @@ The development environment used for these smoke tests did not have Magpylib ins
 The 192-magnet demo geometry, tray templates, dimensions, magnetisation assumptions and tolerance distributions are placeholders until replaced with actual laboratory CAD, magnet catalogue and measurements. A scalar-only B0 map does not contain vector direction; it is insufficient for a fully grounded vector-field inverse design without an explicit assumption.
 
 The dashboard currently exposes the physics-based optimiser. Direct-CNN data generation, training and evaluation are run from the included scripts; direct-CNN dashboard inference has not yet been integrated.
+
+## Dashboard interface
+
+The 0.4.0 workbench is organised into six workspaces: **Overview**, **Field explorer**, **Scanner geometry**, **Shim design**, **Data & reports**, and **CNN research**. The sidebar controls the input source and candidate shim constraints. The interface uses a navy engineering canvas, restrained blue interaction accents and orange caution states. Plotly figures are interactive and can be rotated, zoomed and inspected.
+
+The dashboard deliberately distinguishes measured data, Magpylib finite-cuboid simulation and dipole fallback output. A direct-design CNN checkpoint is not assumed to exist, and the old fixed-slot checkpoint is labelled as a separate legacy experiment.
 
 ## Windows installation
 
