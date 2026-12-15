@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShimLab · Lab 09</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#090f18;--surface:#101a28;--line:#253346;--soft:#94a8bf;--ink:#e7eef8;--mint:#4ce3cb;--pos:#ff765e;--neg:#599dff;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;background:var(--bg);font:14px Arial,Helvetica,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+main,header,footer{max-width:1610px;margin:auto;padding:0 3.2%}
+header,.row,nav,button,.tab,.group,summary,footer{display:flex;align-items:center}
+header{height:72px;gap:3.6%}
+.top{background:#0d1521;border-bottom:1px solid var(--line)}
+.logo{font-size:22px;letter-spacing:-1px;font-weight:700;gap:10px}
+.logo svg{width:36px;height:40px;color:var(--mint)}
+.logo span{color:var(--mint)}
+button,select,input{font:inherit;cursor:pointer;color:inherit;accent-color:var(--mint)}
+button,select,.group{border:1px solid var(--line);background:#152132;border-radius:7px}
+button,select{padding:9px 13px;font-size:13px;font-weight:500;gap:8px;justify-content:center;white-space:nowrap}
+button:hover,select:hover{background:#20334a;color:white}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--mint)}
+button.primary{background:var(--mint);color:#062622;font-weight:700;border-color:transparent}
+button.primary:hover{background:#86f2dc}
+svg{height:17px;width:17px;flex:none;vertical-align:middle}
+nav{height:100%;gap:10px}
+nav button,.group button,.group select,.bare{background:transparent;border:0}
+nav button{height:100%;border-radius:0;color:var(--soft);border-bottom:2px solid transparent;font-weight:600}
+nav .on{color:var(--mint);border-bottom-color:var(--mint)}
+.push{margin-left:auto}
+.row{gap:10px}.between,footer{justify-content:space-between}
+.group{padding:3px;gap:2px;background:#0b1420}
+.group button,.group select{border-radius:5px;padding:7px 9px;font-size:12px;color:#afc0d4}
+.group select{color:var(--ink);font:13px var(--mono)}
+.group .on,.on{background:#193339;color:var(--mint)}
+nav .on{background:none}
+.group button:hover,.bare:hover{background:#1f3044}
+option{background:#111c2c;color:white}
+h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-.7px}h2{font-size:16px;letter-spacing:-.25px}h3{font-size:14px}
+.sub,small,footer{color:var(--soft);font-size:12px;line-height:1.5}
+.mono,.tag,.eyebrow,.num,output{font-family:var(--mono)}
+.eyebrow{font-size:11px;letter-spacing:1.3px;color:var(--soft);font-weight:bold;text-transform:uppercase}
+.tag{font-size:11px;border-radius:5px;letter-spacing:.2px;background:#152a32;color:var(--mint);padding:5px 8px}
+.title{padding:22px 0 18px}
+.title .sub{margin-top:6px;font-size:13px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor}
+.sep{width:1px;height:20px;background:var(--line)}
+.panel{border-radius:13px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:16px}
+#view{position:relative;overflow:hidden;min-height:505px;height:100%;background:radial-gradient(ellipse at 50% 45%,#1c3044,#101b2b 75%)}
+#view:fullscreen{width:100vw;height:100vh}
+#view:before{content:'';position:absolute;inset:0;background-image:linear-gradient(#abcaff09 1px,transparent 1px),linear-gradient(90deg,#abcaff09 1px,transparent 1px);background-size:32px 32px;pointer-events:none}
+#model{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#model:active{cursor:grabbing}
+.float{position:absolute;left:17px;right:17px;gap:8px;pointer-events:none}
+.float>*{pointer-events:auto}
+.tools{top:16px}.bottom{bottom:14px}
+.icon{padding:9px;background:#0d1726dc}
+.icon.on{background:#14383d;color:var(--mint);border-color:#29605e}
+.legend{font-size:12px;gap:14px;color:#c6d6ec}
+.legend span,.legend button{display:flex;align-items:center;gap:7px}
+.key{width:10px;height:10px;border-radius:3px;display:inline-block}
+.plus{background:var(--pos)}.minus{background:var(--neg)}
+#spread{width:98px}
+.sliderbox{border:1px solid var(--line);background:#0d1726de;border-radius:7px;padding:9px 12px;font-size:12px}
+#hint{position:absolute;display:none;pointer-events:none;padding:7px 10px;border:1px solid #48647e;background:#091422f2;font:12px var(--mono);border-radius:5px}
+aside{display:flex;flex-direction:column}
+section{padding:18px 19px}section+section{border-top:1px solid var(--line)}
+#matrix{display:grid;grid-template-columns:21px repeat(12,1fr);gap:5px;margin:13px 0 12px;align-items:center}
+#matrix span{font:10px var(--mono);text-align:center;color:#8298b1}
+#matrix button{border-radius:3px;background:#233347;border:1px solid #304359;padding:0;min-width:0;height:16px}
+#matrix .plus{background:var(--pos);border-color:var(--pos)}#matrix .minus{background:var(--neg);border-color:var(--neg)}
+#matrix .chosen,#matrix button:hover{outline:1.5px solid #fff;outline-offset:1.5px}
+#matrix .dim{opacity:.34}
+#matrix .dim:hover{opacity:1}
+#detail{flex:1}
+#detail select{padding:5px 7px;font:12px var(--mono)}
+#cube{width:82px;height:75px}
+#part{font-size:17px;font-weight:600;margin-bottom:5px}
+.detailbody{margin:9px 0;gap:18px}
+.coords{display:grid;grid-template-columns:repeat(3,1fr);background:#0c1623;border-radius:7px;padding:10px 0}
+.coords div{text-align:center;font:13px var(--mono)}
+.coords div+div{border-left:1px solid var(--line)}
+.coords small{display:block;font-size:10px;margin-bottom:4px}
+#focus{padding:6px 9px;font-size:12px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.stat{padding:16px 18px}
+.stat .row{gap:6px}
+.num{font-size:24px;letter-spacing:-1px;font-weight:500;margin:10px 0 5px}
+.num small{font:13px Arial;letter-spacing:0}
+.change{color:var(--mint);font:12px var(--mono)}
+footer{padding-top:14px;padding-bottom:14px;gap:12px;flex-wrap:wrap}
+[hidden]{display:none!important}
+dialog{width:min(480px,92vw);color:var(--ink);padding:22px;background:#111e2d;border:1px solid #35506d;border-radius:14px}
+dialog::backdrop{background:#030811ad;backdrop-filter:blur(4px)}
+dialog button.item{justify-content:space-between;width:100%;margin-top:9px;text-align:left}
+dialog p,.copy{color:#afc1d6;font-size:14px;line-height:1.65;margin:13px 0}
+#charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.map{width:100%;display:block;max-width:460px;margin:auto}
+.wrap{flex-wrap:wrap}
+#slice{width:min(24vw,245px)}
+#scale{background:linear-gradient(90deg,#508fff,#182336,#ff785d);height:10px;border-radius:6px;flex:1}
+.import{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#drop{padding:22px;text-align:center;border:1px dashed #55728e;border-radius:8px;background:#0c1623;cursor:pointer}
+#drop.over{border-color:var(--mint)}
+table{width:100%;text-align:right;border-collapse:collapse;font:13px var(--mono)}
+td,th{padding:10px 5px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+#busy{position:fixed;inset:0;background:#09101aee;display:grid;place-items:center;z-index:5;color:var(--mint)}
+@media(min-width:1450px){#view{min-height:580px}.workspace{grid-template-columns:minmax(0,1fr) 375px}#matrix button{height:20px}section{padding:23px}}
+@media(max-width:1060px){header,main,footer{padding-left:2%;padding-right:2%}header{gap:2%}nav{gap:2px}nav button{padding:8px}.workspace{grid-template-columns:minmax(0,1fr) 300px;gap:10px}.stat{padding:13px}#stats{gap:8px}.eyebrow{letter-spacing:.7px}.legend{gap:8px}.bottom{flex-wrap:wrap}.sliderbox{padding:6px}#spread{width:65px}}
+@media(max-width:900px){header{height:auto;flex-wrap:wrap;padding-top:12px;gap:8px}nav{order:3;width:100%;height:43px;justify-content:space-around}.workspace,.import{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr}aside section+section{border-left:1px solid var(--line);border-top:0}#stats{grid-template-columns:1fr 1fr}#view{min-height:460px}.title{padding:14px 0}.title>.row:last-child{display:none}}
+@media(max-width:620px){aside,#charts{grid-template-columns:1fr}aside section+section{border-top:1px solid var(--line)}main,footer,header{padding-left:12px;padding-right:12px}.logo{font-size:18px;gap:4px}.logo svg{width:27px}.exportText,nav svg,.tools .sep{display:none}nav button{font-size:13px}#view{min-height:410px}.float{left:8px;right:8px;gap:4px}.tools{top:9px;flex-wrap:wrap}.icon,.group button{padding:7px}.bottom{bottom:9px;justify-content:center;gap:12px}.bottom .push{margin:0}.title .sub{font-size:11px}h1{font-size:21px}.stat{padding:12px 10px}.num{font-size:20px}.eyebrow{font-size:10px}.stat .row{flex-wrap:wrap}.legend{font-size:11px}.sliderbox{font-size:11px}#spread{width:58px}.map{max-width:340px}#slice{width:120px}}
+.zoom{position:absolute;right:16px;top:44%;display:grid;gap:4px}.zoom button{font:18px var(--mono);background:#0b1420e8;width:33px;height:33px}.zoom button:hover{color:var(--mint);border-color:var(--mint)}
+@media(max-width:620px){.zoom{right:6px}.zoom button{width:26px;height:26px}}
+</style></head>
+<body>
+<div class="top"><header>
+<div class="row logo"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><g transform="rotate(-32 20 20)"><ellipse cx="11" cy="20" rx="7" ry="15"/><ellipse cx="20" cy="20" rx="7" ry="15"/><ellipse cx="29" cy="20" rx="7" ry="15"/></g></svg><div>Shim<span>Lab</span></div></div>
+<nav><button class="on" data-page="assembly" data-i="box">Assembly</button><button data-page="fields" data-i="waves">Field maps</button><button data-page="comsol" data-i="check">COMSOL</button></nav>
+<div class="row push"><div class="group"><button id="prev" aria-label="Previous case" data-i="left"></button><select id="cases" aria-label="Simulation case"></select><button id="next" aria-label="Next case" data-i="right"></button></div>
+<button id="export" class="primary" aria-label="Export" data-i="download"><span class="exportText">Export</span></button></div>
+</header></div>
+<main>
+<div class="row title between"><div><div class="row"><h1 id="title">Shim tray assembly</h1><span class="tag" id="split"></span></div><p class="sub" id="subtitle"></p></div>
+<div class="row sub"><span class="dot" style="color:var(--mint)"></span> Lab 09 &nbsp; / &nbsp; 9-ring Halbach <span class="sep"></span><span id="candidate" class="mono"></span><button class="bare" id="info" data-i="info" title="Geometry and model assumptions"></button></div></div>
+<div id="assembly" class="workspace">
+<div id="view" class="panel">
+<canvas id="model" tabindex="0" aria-label="Three-dimensional shim tray. Drag to orbit, scroll to zoom, click a pocket to inspect. Arrow keys rotate."></canvas>
+<div class="row float tools">
+<div class="group" id="views"><button class="on" data-view="iso" data-i="box">Iso</button><button data-view="end">End</button><button data-view="side">Side</button></div>
+<button class="icon push" id="dims" data-i="ruler" title="Toggle dimensions"></button>
+<button class="icon" id="hide" data-i="layers" title="Magnets only"></button>
+<button class="icon" id="spin" data-i="rotate" title="Auto orbit"></button>
+<button class="icon" id="reset" data-i="fit" title="Fit assembly and reset view"></button>
+<button class="icon" id="full" data-i="full" title="Full screen"></button>
+</div>
+<div class="row float bottom">
+<div class="row legend"><span><i class="key plus"></i>N outward</span><span><i class="key minus"></i>N inward</span></div>
+<label class="row sliderbox push" title="Visual separation only"><span data-i="layers"></span>Explode<input id="spread" type="range" min="0" max="100" value="0"></label>
+</div><div class="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div><div id="hint"></div>
+</div>
+<aside class="panel">
+<section><div class="row between"><h2>Pocket map</h2><span class="tag" id="used"></span></div>
+<div id="matrix"></div>
+<div class="row between sub"><span>Rows · ring</span><span>Columns · 30° steps</span></div></section>
+<section id="detail"><div class="row between"><h2>Inspector</h2><select id="which" aria-label="Inspect magnet"></select></div>
+<div class="row detailbody"><svg id="cube" viewBox="0 0 86 82"></svg><div><div id="part"></div><div class="sub" id="spec"></div></div></div>
+<div id="xyz" class="coords"></div>
+<div class="row between" style="margin-top:12px"><span class="sub mono" id="polar"></span><button id="focus" data-i="fit">Isolate ring</button></div></section>
+</aside></div>
+<div id="fields" hidden>
+<section class="row between panel wrap"><div class="group" id="planes"><button class="on">XY</button><button>XZ</button><button>YZ</button></div>
+<label class="row">Slice <input type="range" id="slice" min="-6" max="6" value="0"><output id="coord"></output></label><button id="center">Centre</button></section>
+<div id="charts"></div>
+<section class="panel"><div class="row"><span id="lo"></span><div id="scale"></div><span id="hi"></span></div><p style="margin-top:9px" class="sub" id="reading"></p></section></div>
+<div id="comsol" class="import" hidden>
+<section class="panel"><h2>01 &nbsp; Prepare the study</h2><p class="copy">Export the current configuration and the 925 sampling points. Use the magnet table for centre coordinates, cube sizes, local X rotations and global polarization vectors. Geometry is in metres and polarization in tesla.</p>
+<div class="row wrap"><button data-save="magnets" data-i="download">Magnets</button><button data-save="points" data-i="download">DSV points</button></div>
+<p class="copy">Solve the shim magnets alone. Sample the field at the supplied points and export six columns in SI units. Use the same scanner axes and case.</p><p class="tag">x_m, y_m, z_m, Bx_T, By_T, Bz_T</p>
+<p class="copy">For a file-format check, import the analytical shim CSV below. A match checks the exchange only. Independent validation requires a separate solver result.</p><button data-save="shim" data-i="download">Analytical shim CSV</button></section>
+<section class="panel"><h2>02 &nbsp; Compare fields</h2><p class="copy">Import a shim-only solution. The app adds these vectors to the simulated baseline and compares the result with the analytical prediction.</p>
+<div id="drop" role="button" tabindex="0"><span data-i="upload"></span><p style="margin:8px">Choose a file or drop it here</p><small>TXT or CSV · 925 points · m and T</small></div><input type="file" id="file" accept=".txt,.csv" hidden>
+<div id="result" aria-live="polite"></div></section></div>
+<div id="stats"></div></main>
+<footer><span id="note"></span><span>Concept geometry · Simulation only · No measured field prediction</span></footer>
+<dialog id="modal"><div class="row between"><h2 id="heading"></h2><button data-i="close" class="bare" onclick="this.closest('dialog').close()" aria-label="Close"></button></div><div id="content"></div></dialog>
+<div id="busy">Loading simulation…</div>
+<script>
+'use strict';
+const offline=/*offline*/null;
+const $=id=>document.getElementById(id), all=q=>Array.from(document.querySelectorAll(q));
+const paths={
+box:'M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10M8 4.3l9 5',
+left:'M14 6l-6 6 6 6',right:'M10 6l6 6-6 6',download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',upload:'M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5',
+layers:'M12 3 2 8l10 5 10-5ZM2 12l10 5 10-5M2 16l10 5 10-5',
+waves:'M2 12h4l4-9 4 18 4-9h4',check:'M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8 11l3 3 5-6',
+fit:'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6M9 12h6m-3-3v6',
+full:'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6',
+rotate:'M4 11a8 8 0 1 1 2 7M4 5v6h6',ruler:'M2 16 16 2l6 6L8 22ZM6 12l3 3m0-6 2 2m1-5 3 3',
+info:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M12 11v6m0-10v.3',close:'M6 6l12 12M6 18 18 6'};
+function icon(i){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'}
+all('[data-i]').forEach(b=>{b.insertAdjacentHTML('afterbegin',icon(b.dataset.i));if(b.title)b.setAttribute('aria-label',b.title)});
+let data,sel,solo=false,page='assembly',plane='XY',fields;
+const pad=n=>String(n).padStart(2,'0'), fmt=(n,p=2)=>n.toFixed(p), ring=j=>Math.floor(j/12), active=()=>data.states.flatMap((s,j)=>s?[j]:[]), color=s=>s>0?'#ff765e':s<0?'#599dff':'#92a8c3';
+function send(type,args){parent.postMessage({isStreamlitMessage:true,type:'streamlit:'+type,...args},'*')}
+if(!offline)new ResizeObserver(()=>send('setFrameHeight',{height:Math.ceil(document.body.getBoundingClientRect().height)+2})).observe(document.body);
+const ids=offline?Object.keys(offline).map(Number):Array.from({length:128},(_,i)=>512+i);
+$('cases').innerHTML=ids.map(i=>'<option value="'+i+'">Case '+i+'</option>').join('');
+function request(k){
+ if(!ids.includes(k))return;
+ $('busy').hidden=false;
+ if(offline)receive(offline[k]);else send('setComponentValue',{value:k,dataType:'json'})
+}
+$('cases').onchange=e=>request(+e.target.value);
+$('prev').onclick=()=>request(ids[ids.indexOf(data.case)-1]);
+$('next').onclick=()=>request(ids[ids.indexOf(data.case)+1]);
+function receive(d){
+ $('busy').hidden=true;
+ if(data&&d.case===data.case)return;
+ data=d; $('cases').value=d.case;$('prev').disabled=d.case===ids[0];$('next').disabled=d.case===ids.at(-1);
+ $('split').textContent=d.split==='stress'?'Stress test':'Simulation';
+ $('candidate').textContent='Candidate #'+d.candidate;
+ $('used').textContent=active().length+' / 96 filled';
+ $('file').value='';$('result').replaceChildren();
+ $('stats').innerHTML=['RMS spread','Peak-to-peak','Mean field','Shim magnets'].map((label,i)=>{
+ let a=d.before[i],b=d.after[i],change=i<2?100*(1-b/a):0;
+ return '<div class="panel stat"><div class="row between"><span class="eyebrow">'+label+'</span>'+(i<2?'<span class="change">'+(change>0.001?'↓ '+fmt(change,1)+'%':'No change')+'</span>':'')+'</div><div class="num">'+(i===3?active().length:fmt(b,i===2?3:1))+' <small>'+['ppm','ppm','mT','/ 96 pockets'][i]+'</small></div><div class="sub">'+(i===3?'12 × 12 × 12 mm · 1.41 T':'Before &nbsp; '+fmt(a,i===2?3:1)+' '+(i===2?'mT':'ppm'))+'</div></div>'}).join('');
+ fields=['base','combined','shim'].map(name=>d[name].trim().split('\n').slice(1).map(r=>r.split(',').map(Number)));
+ solo=only=false;$('hide').disabled=!active().length;$('hide').classList.remove('on');selectSlot(active()[0]??0);switchPage(page);
+}
+function switchPage(p){
+ page=p;
+ const pages=['assembly','fields','comsol'],i=pages.indexOf(p);
+ pages.forEach(n=>$(n).hidden=n!==p);
+ all('nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
+ $('title').textContent=['Shim tray assembly','Field homogeneity','COMSOL comparison'][i];
+ $('subtitle').textContent=['8 rings  /  12 pockets per ring  /  25 mm pitch  /  47.5 mm radius','6 mm DSV  /  0.5 mm grid  /  Deviation from each volume mean','Shim-only vector exchange  /  Simulated baseline'][i];
+ $('note').textContent=[(offline?'Offline sample · ':'')+'Drag to orbit  ·  Scroll to zoom  ·  Select a pocket to inspect','Shared scale for both slices · All statistics use the full sphere','Summary below uses the analytical prediction'][i];
+ if(i===0)queueDraw();else stopSpin();
+ if(i===1)maps();
+}
+all('nav button').forEach(b=>b.onclick=()=>switchPage(b.dataset.page));
+function selectSlot(j){
+ if(solo&&j!==sel){stopSpin();az=.47;el=j%12*PI/6;mark('')}if(only&&!data.states[j]){only=false;$('hide').classList.remove('on')}sel=j;let s=data.states[j],a=active();
+ $('which').innerHTML=[...a,...(s?[]:[j])].map(n=>'<option value="'+n+'">Slot '+pad(n)+'</option>').join('');
+ $('which').value=j;
+ $('part').textContent=s?(s>0?'North outward':'North inward'):'Empty pocket';
+ $('part').style.color=color(s);
+ $('spec').innerHTML='Ring '+pad(ring(j)+1)+' &nbsp;·&nbsp; '+j%12*30+'° about X<br>'+(s?'12 mm cube · 1.41 T':'No magnet assigned');
+ $('xyz').innerHTML=data.slots[j].map((x,i)=>'<div><small>'+'XYZ'[i]+' (mm)</small>'+fmt(x)+'</div>').join('');
+ $('polar').textContent=s?'State '+(s>0?'+1':'−1'):'State 0';
+ $('focus').textContent=solo?'All rings':'Isolate ring';
+ $('focus').classList.toggle('on',solo);
+ let c=color(s),b=color(-s);
+ $('cube').innerHTML='<path fill="'+b+'" d="M9 24 43 7 77 24V60L43 78 9 60Z"/><path fill="'+c+'" d="M9 24 43 7 77 24V42L43 60 9 42Z"/><path fill="#fff3" d="M9 24 43 7 77 24 43 42Z"/><path fill="#08182d55" d="M43 42 77 24V60L43 78Z"/><path fill="#09152726" d="M9 24 43 42V78L9 60Z"/><text x="43" y="30" text-anchor="middle" font-size="16" font-weight="bold" fill="white">'+(s?s>0?'N':'S':'–')+'</text>';
+ let cells='<span></span>'+Array.from({length:12},(_,k)=>'<span>'+k+'</span>').join('');
+ data.states.forEach((v,n)=>{if(n%12===0)cells+='<span>'+pad(ring(n)+1)+'</span>';
+ cells+='<button data-slot="'+n+'" class="'+(v>0?'plus':v<0?'minus':'')+(n===j?' chosen':'')+(solo&&ring(n)!==ring(j)?' dim':'')+'" title="Slot '+n+' · '+n%12*30+'° · '+(v?v>0?'N outward':'N inward':'Empty')+'"></button>'});
+ $('matrix').innerHTML=cells;
+ all('#matrix button').forEach(el=>el.onclick=()=>selectSlot(+el.dataset.slot));
+ queueDraw();
+}
+$('which').onchange=e=>selectSlot(+e.target.value);
+$('focus').onclick=()=>{solo=!solo;zoom=1;if(solo){stopSpin();az=.47;el=sel%12*PI/6;mark('')}else camera('iso');selectSlot(sel)};
+// Millimetres. Local axes are axial, radial and tangential. Ring faces
+// form closed shells with bevelled mouths and blind square recesses.
+const PI=Math.PI,cos=Math.cos,sin=Math.sin,dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],
+ sub=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+ unit=a=>{let n=Math.hypot(...a);return a.map(x=>x/n)};
+const tan=Math.tan(PI/12);
+function geometry(r,spread,only,selected){
+ const faces=[];
+ for(let j=0;j<96;j++){
+  if(r>=0&&ring(j)!==r)continue;
+  let angle=j%12*PI/6,c=cos(angle),s=sin(angle),x=r>=0?0:data.slots[j][0]*(1+spread*.75),v=data.states[j];
+  const p=(u,h,t)=>[x+u,h*c-t*s,h*s+t*c],
+    rect=(a,h,t)=>[p(-a,h,-t),p(a,h,-t),p(a,h,t),p(-a,h,t)],
+    quad=(points,m)=>faces.push({points,m,j}),
+    bridge=(outer,inner,m,edges=[0,1,2,3])=>{for(let i of edges){let k=(i+1)%4;quad([outer[i],inner[i],inner[k],outer[k]],m)}};
+  if(!only){
+   const section=(a,h)=>rect(a,h,h*tan);
+   let lip=section(8,53.5),rim=rect(6.8,53.5,6.8),mouth=rect(6.2,52.9,6.2),floor=rect(6.2,41.3,6.2);
+   bridge(lip,rim,'shell');bridge(rim,mouth,j===selected?'highlight':'edge');bridge(mouth,floor,'well');quad([...floor].reverse(),'floor');
+   let prev=lip;
+   for(let [a,h,mat] of [[9,52.5,'edge'],[9,40,'side'],[8.2,39.2,'edge']]){
+    let next=section(a,h);bridge(next,prev,mat,[1,3]);prev=next
+   }
+   quad(prev,'inner');
+  }
+  if(v){
+   let mid=47.5+spread*16,top=rect(6,mid+6,6),half=rect(6,mid,6),base=rect(6,mid-6,6);
+   let n=v>0?'red':'blue',b=v>0?'blue':'red';
+   quad([...top].reverse(),n);bridge(half,top,n);bridge(base,half,b);quad(base,b);
+  }
+ }
+ return faces
+}
+const cv=$('model'),ctx=cv.getContext('2d'),stage=$('view');
+let az=.61,el=.43,zoom=1,spin=false,only=false,dims=false,queued=false,hover=-1,idsBuf,W,H,ratio,project,dx=0,dy=0;
+const colors={shell:[178,200,221],edge:[205,226,243],side:[144,167,192],inner:[100,122,149],well:[67,88,115],floor:[32,46,65],highlight:[54,243,216],red:[255,88,62],blue:[49,132,255]};
+let depth,img,buf;
+function tri(a,b,c,r,g,bl,j){
+ const x0=Math.max(0,Math.ceil(Math.min(a[0],b[0],c[0]))),x1=Math.min(W-1,Math.floor(Math.max(a[0],b[0],c[0]))),
+ y0=Math.max(0,Math.ceil(Math.min(a[1],b[1],c[1]))),y1=Math.min(H-1,Math.floor(Math.max(a[1],b[1],c[1])));
+ let u=b[0]-a[0],v=b[1]-a[1],w=c[0]-a[0],t=c[1]-a[1],det=u*t-v*w;
+ if(Math.abs(det)<1e-7)return;
+ let aa=t/det,bb=-w/det,cc=-v/det,dd=u/det,z1=b[2]-a[2],z2=c[2]-a[2];
+ for(let y=y0;y<=y1;y++){
+  let l=(x0-a[0])*aa+(y-a[1])*bb,m=(x0-a[0])*cc+(y-a[1])*dd;
+  for(let x=x0,idx=y*W+x0;x<=x1;x++,idx++,l+=aa,m+=cc){
+   if(l<-.00001||m<-.00001||l+m>1.00001)continue;
+   let z=a[2]+l*z1+m*z2;
+   if(z<=depth[idx])continue;
+   depth[idx]=z;idsBuf[idx]=j;
+   let q=idx*4;buf[q]=r;buf[q+1]=g;buf[q+2]=bl;buf[q+3]=255;
+  }
+ }
+}
+function draw(){
+ if(!data||page!=='assembly')return;
+ let width=cv.clientWidth,height=cv.clientHeight;
+ if(!width||!height)return;
+ ratio=spin||drag?1:Math.min(2,Math.max(1.5,devicePixelRatio));
+ W=Math.round(width*ratio);H=Math.round(height*ratio);
+ if(W!==cv.width||H!==cv.height||!img){
+  cv.width=W;cv.height=H;img=ctx.createImageData(W,H);buf=img.data;depth=new Float32Array(W*H);idsBuf=new Int16Array(W*H)
+ }
+ depth.fill(-10000);idsBuf.fill(-1);buf.fill(0);
+ let right=[cos(az),sin(az),0],up=[sin(az)*sin(el),-cos(az)*sin(el),cos(el)],eye=[-sin(az)*cos(el),cos(az)*cos(el),sin(el)];
+ let spread=+$('spread').value/100,L=solo?9:96.5+65.625*spread,R=56+spread*10;
+ let scale=zoom*Math.min((width-(width<600?35:100))/(2*(L*Math.abs(right[0])+R*Math.abs(right[1]))),(height-(width<600?154:123))/(2*(L*Math.abs(up[0])+R*Math.hypot(up[1],up[2]))),3.9);
+ let ox=width/2+dx,oy=height/2+dy;
+ project=p=>[ox+scale*dot(p,right),oy-scale*dot(p,up),dot(p,eye)];
+ const faces=geometry(solo?ring(sel):-1,spread,only,sel);
+ for(let {points,m,j} of faces){
+  let n=unit(cross(sub(points[1],points[0]),sub(points[2],points[0])));
+  let a=dot(n,right),b=dot(n,up),c=dot(n,eye);
+  if(c<.000001)continue;
+  let brightness=.48+.38*c+.33*b-.15*a,shine=48*Math.pow(Math.max(0,.87*c+.45*b-.2*a),10);
+  if(m==='side'&&!solo&&ring(j)!==(n[0]>0?7:0)){brightness*=.68;shine*=.36}
+  if(m==='inner'||m==='well')shine*=.08;
+  if(['red','blue','highlight'].includes(m)){brightness=.98+.15*b;shine=8}
+  let rgb=colors[m].map((value,i)=>value*brightness+shine+(j===hover?(i?25:0):0));
+  let q=points.map(p=>{let [x,y,z]=project(p);return [x*ratio,y*ratio,z]});
+  tri(q[0],q[1],q[2],...rgb,j);tri(q[0],q[2],q[3],...rgb,j);
+ }
+ // Short-range depth shading, with a thin highlight on exposed edges.
+ let step=Math.max(2,Math.floor(scale*ratio*1.5)),off=step*W;
+ for(let i=0;i<depth.length;i++){
+  let z=depth[i];if(z===-10000)continue;
+  let shade=1;
+  if(depth[i-step]>z+2)shade-=.12;if(depth[i+step]>z+2)shade-=.10;
+  if(depth[i-off]>z+2)shade-=.16;if(depth[i+off]>z+2)shade-=.1;
+  if(depth[i-W]<z-2||depth[i-1]<z-2)shade+=.22;
+  if(depth[i+W]<z-2||depth[i+1]<z-2)shade-=.18;
+  let p=i*4;
+  buf[p]*=shade;buf[p+1]*=shade;buf[p+2]*=shade;
+ }
+ ctx.putImageData(img,0,0);ctx.setTransform(ratio,0,0,ratio,0,0);
+ function line(a,b,col,w=1){ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
+ function dotAt(x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,PI*2);ctx.fill()}
+ function label(x,y,t,col){
+  ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  let w=ctx.measureText(t).width+17;
+  ctx.fillStyle='#0c1929f5';ctx.strokeStyle=col;ctx.beginPath();ctx.roundRect(x-w/2,y-11,w,22,5);ctx.fill();ctx.stroke();ctx.fillStyle=col;ctx.fillText(t,x,y+1)
+ }
+ if(width>430){
+  let o=[46,height-95];
+  for(let i of [0,1,2]){
+   let col=['#ff866e','#55e4c3','#76abff'][i],p=[o[0]+25*right[i],o[1]-25*up[i]];
+   line(o,p,col,1.6);dotAt(...p,2,col);ctx.fillStyle=col;ctx.textAlign='center';ctx.font='bold 11px monospace';ctx.fillText('XYZ'[i],o[0]+36*right[i],o[1]-36*up[i]+3)
+  }dotAt(...o,3,'#daeaff')
+ }
+ if(dims){
+  let end=Math.abs(right[0])<.3;
+  let len=solo?18:193;
+  let start=end?[0,-53.5,0]:[-L,0,0],finish=end?[0,53.5,0]:[L,0,0];
+  let a=project(start),b=project(finish),y=height-68;
+  if(only){label(width/2,y,'12 × 12 × 12 mm cubes','#78f2d7')}else if(!end&&spread>0&&!solo){label(width/2,y,'193 mm assembled','#78f2d7')}
+  else{
+   for(let p of [a,b]){ctx.setLineDash([3,4]);line(p,[p[0],y],'#79cfcba0');ctx.setLineDash([]);line([p[0],y-5],[p[0],y+5],'#7ef3da')}
+   line([a[0],y],[b[0],y],'#7ef3da');label((a[0]+b[0])/2,y,end?'107 mm across flats':len+' mm','#7ef3da')
+  }
+ }
+ let shown=active().filter(j=>!solo||ring(j)===ring(sel));if(!shown.includes(sel)&&!only)shown.push(sel);
+ let previous=[];
+ for(let j of shown){
+  let v=data.states[j],p=data.slots[j],k=(53.5+(v?spread*16:0))/47.5;
+  let [x,y]=project([solo?0:p[0]*(1+spread*.75),p[1]*k,p[2]*k]);
+  let col=v?color(v):'#4ce3cb',x2=Math.min(width-46,Math.max(46,x+(x<width/2?-64:64))),y2=Math.max(80,Math.min(height-90,y+(y<height/2?-54:54)));
+  for(let q of previous)if(Math.abs(q[0]-x2)<85&&Math.abs(q[1]-y2)<25)y2+=y2<height/2?29:-29;
+  previous.push([x2,y2]);line([x,y],[x2,y2],col,1.3);dotAt(x,y,j===sel?6:4,'#0c1829');dotAt(x,y,j===sel?4:2.5,col);label(x2,y2,'S'+pad(j)+(v?(v>0?' · N↑':' · N↓'):''),col)
+ }
+}
+function queueDraw(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw()})}}
+new ResizeObserver(queueDraw).observe(cv);
+let drag=null;
+function hit(e){let r=cv.getBoundingClientRect();return idsBuf?.[Math.floor((e.clientY-r.top)*ratio)*W+Math.floor((e.clientX-r.left)*ratio)]??-1}
+function mark(v){all('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v))}
+function stopSpin(){spin=false;$('spin').classList.remove('on');queueDraw()}
+cv.onpointerdown=e=>{stopSpin();cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,a:az,b:el,move:false};$('hint').style.display='none'};
+cv.onpointermove=e=>{
+ if(drag){
+  let a=e.clientX-drag.x,b=e.clientY-drag.y;
+  if(Math.hypot(a,b)>3){drag.move=true;az=drag.a-a*.009;el=drag.b+b*.009;mark('');queueDraw()}
+ }else{
+  let j=hit(e);if(j!==hover){hover=j;queueDraw()}
+  let h=$('hint');h.style.display=j<0?'none':'block';
+  if(j>=0){h.textContent='S'+pad(j)+' · R'+pad(ring(j)+1)+' · '+j%12*30+'°';h.style.left=Math.min(e.offsetX+14,cv.clientWidth-152)+'px';h.style.top=(e.offsetY-36)+'px'}
+ }
+};
+cv.onpointerleave=()=>{hover=-1;$('hint').style.display='none';queueDraw()};
+cv.onpointerup=e=>{let j=hit(e);if(drag&&!drag.move&&j>=0)selectSlot(j);drag=null;queueDraw()};
+cv.onpointercancel=()=>{drag=null;queueDraw()};
+$('in').onclick=()=>{zoom=Math.min(3,zoom*1.18);queueDraw()};
+$('out').onclick=()=>{zoom=Math.max(.5,zoom/1.18);queueDraw()};
+cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.5,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));queueDraw()};
+cv.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();stopSpin();az+=(e.key==='ArrowRight')*.15-(e.key==='ArrowLeft')*.15;el+=(e.key==='ArrowUp')*.12-(e.key==='ArrowDown')*.12;mark('');queueDraw()};
+function camera(v){stopSpin();[az,el]=({iso:[.61,.43],end:[PI/2,0],side:[0,0]})[v];zoom=1;mark(v);queueDraw()}
+all('[data-view]').forEach(b=>b.onclick=()=>camera(b.dataset.view));
+$('reset').onclick=()=>{solo=only=dims=false;$('spread').value=0;['hide','dims'].forEach(n=>$(n).classList.remove('on'));camera('iso');selectSlot(active()[0]??0)};
+$('spread').oninput=queueDraw;
+$('dims').onclick=()=>{dims=!dims;$('dims').classList.toggle('on',dims);queueDraw()};
+$('hide').onclick=()=>{if(!active().length)return;only=!only;if(only&&!data.states[sel])selectSlot(active()[0]);$('hide').classList.toggle('on',only);queueDraw()};
+$('spin').onclick=()=>{
+ if(spin){stopSpin();return}
+ spin=true;mark('');$('spin').classList.add('on');let last=performance.now();
+ function tick(t){if(!spin)return;if(t-last>32){az+=Math.min(t-last,80)*.0004;last=t;draw()}requestAnimationFrame(tick)}requestAnimationFrame(tick)
+};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await stage.requestFullscreen()}catch{stage.classList.toggle('wide');stage.style.height=stage.classList.contains('wide')?'780px':''}};
+function maps(){
+ const ax=plane.split('').map(v=>'XYZ'.indexOf(v)),z=3-ax[0]-ax[1],level=+$('slice').value;
+ $('coord').textContent='XYZ'[z]+' = '+fmt(level*.5,1)+' mm';
+ const values=fields[0].flatMap((p,j)=>Math.round(p[z]*2000)===level?[{
+  x:Math.round(p[ax[0]]*2000),y:Math.round(p[ax[1]]*2000),
+  v:[0,1].map(i=>(Math.hypot(...fields[i][j].slice(3))*1000/(i?data.after:data.before)[0]-1)*1e6)
+ }]:[]);
+ const lim=Math.max(.01,...values.flatMap(r=>r.v.map(Math.abs)));
+ $('lo').textContent='−'+fmt(lim,1)+' ppm';$('hi').textContent='+'+fmt(lim,1)+' ppm';
+ $('reading').textContent='Hover or select a grid point to compare the same location on both maps.';
+ $('charts').replaceChildren();
+ for(let i=0;i<2;i++){
+  let el=document.createElement('section');el.className='panel';
+  let tiles=values.map(({x,y,v},k)=>{
+   let t=Math.abs(v[i])/lim,c=(v[i]<0?[80,143,255]:[255,120,93]).map((a,j)=>Math.round(a*t+[24,35,54][j]*(1-t)));
+   return '<rect data-k="'+k+'" x="'+(36+(x+6)*24)+'" y="'+(10+(6-y)*24)+'" width="24" height="24" fill="rgb('+c.join(',')+')"/>'
+  }).join('');
+  let labels=[-6,-4,-2,0,2,4,6].map(n=>'<text x="'+(192+24*n)+'" y="339">'+n/2+'</text><text x="22" y="'+(170-n*24)+'">'+n/2+'</text>').join('');
+  el.innerHTML='<div class="row between"><h2>'+(i?'After shimming':'Before shimming')+'</h2><small>'+plane[1]+' vertical · '+plane[0]+' horizontal (mm)</small></div><svg class="map" viewBox="0 0 370 350" style="margin-top:10px"><g fill="#a7bcd3" text-anchor="middle" font-size="11">'+labels+'</g>'+tiles+'</svg>';
+  $('charts').append(el)
+ }
+ all('[data-k]').forEach(r=>r.onpointerenter=r.onclick=()=>{
+  let k=r.dataset.k,{x,y,v}=values[k];
+  all('[data-k][stroke]').forEach(q=>q.removeAttribute('stroke'));
+  all('[data-k="'+k+'"]').forEach(q=>q.setAttribute('stroke','white'));
+  $('reading').textContent=plane[0]+' '+x/2+' mm  ·  '+plane[1]+' '+y/2+' mm   |   Before '+fmt(v[0])+' ppm   →   After '+fmt(v[1])+' ppm'
+ })
+}
+all('#planes button').forEach(el=>el.onclick=()=>{plane=el.textContent;all('#planes button').forEach(b=>b.classList.toggle('on',b===el));maps()});
+$('slice').oninput=maps;$('center').onclick=()=>{$('slice').value=0;maps()};
+function compare(text){
+ let lines=text.split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&!/^[%#]/.test(s));
+ if(lines[0]?.replace(/\s/g,'')==='x_m,y_m,z_m,Bx_T,By_T,Bz_T')lines.shift();
+ if(lines.length!==925)throw Error('Expected 925 rows of shim-only vectors.');
+ let key=r=>r.slice(0,3).map(x=>Math.round(x*2000)).join(','),idx=new Map(fields[0].map((p,i)=>[key(p),i]));
+ let error=0,mag=[];
+ for(let l of lines){
+  let cells=l.includes(',')?l.split(',').map(x=>x.trim()):l.split(/\s+/),p=cells.map(Number);
+  if(cells.length!==6||cells.includes('')||!p.every(Number.isFinite))throw Error('Each row needs six finite numbers.');
+  let id=idx.get(key(p));idx.delete(key(p));
+  if(id===undefined||[0,1,2].some(i=>Math.abs(fields[0][id][i]-p[i])>1e-8))throw Error('Check coordinates in metres, duplicates and grid origin.');
+  if(p.slice(3).some(v=>Math.abs(v)>.02))throw Error('Check field units and export only the shim contribution in tesla.');
+  let m=0;
+  for(let j=3;j<6;j++){error+=(p[j]-fields[2][id][j])**2;m+=(p[j]+fields[0][id][j])**2}
+  mag.push(Math.sqrt(m))
+ }
+ let mean=mag.reduce((a,b)=>a+b)/925;
+ return {error:Math.sqrt(error/925)*1e6,values:[mean*1000,Math.sqrt(mag.reduce((a,b)=>a+(b-mean)**2,0)/925)*1e6/mean,(Math.max(...mag)-Math.min(...mag))*1e6/mean]}
+}
+async function read(file){
+ if(!file)return;
+ let orig=data;
+ try{
+  if(file.size>4000000)throw Error('Please select a point table below 4 MB.');
+  let input=await file.text();if(orig!==data)return;
+  let r=compare(input);
+  $('result').innerHTML='<p class="copy">Vector RMS mismatch &nbsp; <strong>'+fmt(r.error,5)+' µT</strong></p><table><tr><th>Combined</th><th>Analytical</th><th>Imported</th></tr>'+['Mean mT','RMS ppm','Range ppm'].map((s,i)=>'<tr><td>'+s+'</td><td>'+fmt(data.after[i],3)+'</td><td>'+fmt(r.values[i],3)+'</td></tr>').join('')+'</table>'
+ }catch(e){$('result').textContent=e.message}
+}
+$('file').onchange=e=>read(e.target.files[0]);$('drop').onclick=()=>$('file').click();
+$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('file').click()};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');read(e.dataTransfer.files[0])};
+// Export separate closed tray and magnet meshes, independent of inspection pose.
+function stl(magnets){
+ let out=['solid shimlab_mm'];
+ for(let {points:p,m} of geometry(-1,0,false,-1)){
+  if(['red','blue'].includes(m)!==magnets)continue;
+  for(let [a,b,c] of [[p[0],p[1],p[2]],[p[0],p[2],p[3]]]){
+   out.push('facet normal '+unit(cross(sub(b,a),sub(c,a))).join(' '),'outer loop');
+   for(let pt of [a,b,c])out.push('vertex '+pt.map(v=>+v.toFixed(6)).join(' '));
+   out.push('endloop','endfacet')
+  }
+ }
+ return out.join('\n')+'\nendsolid shimlab_mm\n'
+}
+function save(n){
+ let mesh=n==='tray'||n==='cubes',a=document.createElement('a');
+ a.download=n==='points'?'points_m.txt':'case'+data.case+'_'+n+(mesh?'_mm.stl':'.csv');
+ a.href=URL.createObjectURL(new Blob([mesh?stl(n==='cubes'):data[n]],{type:mesh?'model/stl':'text/plain'}));
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function modal(title,html){$('content').innerHTML=html;$('heading').textContent=title;$('modal').showModal()}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-save]');if(b)save(b.dataset.save)});
+$('export').onclick=()=>modal('Export · Case '+data.case,
+ '<p>Meshes use assembled coordinates in mm. Use the magnet CSV for polarity and SI coordinates. The tray is a concept for CAD review.</p>'+
+ Object.entries({tray:'Tray rings · STL',cubes:'Magnet solids · STL',magnets:'Magnet configuration · CSV',points:'DSV coordinates · TXT',base:'Baseline field · CSV',shim:'Shim field · CSV',combined:'Combined field · CSV'}).filter(([k])=>k!=='cubes'||active().length).map(([k,t])=>'<button class="item" data-save="'+k+'">'+t+icon('download')+'</button>').join(''));
+$('info').onclick=()=>modal('Geometry & assumptions','<p>Eight proposed PLA rings sit along X at 25 mm pitch. Each ring is 18 mm wide with 12 square recesses, 12.4 mm across and 12.2 mm deep before the mouth bevel. The overall span is 193 mm. Outer flats are 107 mm apart and inner flats are 78.4 mm apart.</p><p>Slots 0–95 start at +Y and advance toward +Z. A red outer face indicates north outward. A blue outer face indicates north inward. Markers project through the shell. Exploding the view moves parts for inspection only.</p><p>The CNN ranks 673 designs with zero, one or two cubes. The simulation checks 12 candidates against the baseline. These results assume a transverse +Y reference and use synthetic data only.</p><p>The ring supports, magnet retention, tolerances and mechanical loads have not been validated. The meshes are for review only.</p>');
+if(offline)receive(offline[534]);else{
+ window.addEventListener('message',e=>{if(e.source===parent&&e.data.type==='streamlit:render')receive(e.data.args.data)});
+ send('componentReady',{apiVersion:1})
+}
+</script></body></html>
