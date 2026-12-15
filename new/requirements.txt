@@ -1,0 +1,7 @@
+numpy>=1.26,<3
+pandas>=2,<4
+scipy>=1.11,<2
+magpylib==5.2.1
+torch>=2.2,<3
+streamlit>=1.40,<2
+plotly>=5.16
